@@ -21,6 +21,31 @@ jobs:
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/camera@7
           npx cap init "服薬ノート" com.medlog.app --web-dir www
           npx cap add android
+
+          # Enable pinch-to-zoom in the Android WebView used by Capacitor.
+          mkdir -p android/app/src/main/java/com/medlog/app
+          cat > android/app/src/main/java/com/medlog/app/MainActivity.java <<'EOF'
+          package com.medlog.app;
+
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView webView = getBridge().getWebView();
+                  if (webView != null) {
+                      WebSettings settings = webView.getSettings();
+                      settings.setSupportZoom(true);
+                      settings.setBuiltInZoomControls(true);
+                      settings.setDisplayZoomControls(false);
+                  }
+              }
+          }
+          EOF
           unzip -q -o icon3.zip -d icon
           RES=android/app/src/main/res
           find $RES -name 'ic_launcher*' -delete
